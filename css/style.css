@@ -317,3 +317,81 @@ body.sans-navigation .navigation, body.sans-navigation #lien-reglages { display:
 }
 .touche:active { background: rgba(255, 255, 255, 0.3); }
 .touche-texte { font-size: 1rem; }
+
+/* ======================= Étape 2 : entretien et alertes ======================= */
+
+/* Pastilles d'état : même couleur partout dans l'app */
+.statut {
+  flex: none;
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.statut-rouge { background: var(--rouge); color: #fff; }
+.statut-orange { background: var(--orange); color: #fff; }
+.statut-vert { background: var(--vert); color: #fff; }
+.statut-inconnu { background: #e5e7eb; color: var(--texte-doux); }
+.pastille.orange-doux { background: var(--orange-clair); color: var(--orange); }
+
+/* Listes de blocs (échéances, opérations, historique) */
+.liste-blocs { list-style: none; margin: 0 0 8px; padding: 0; }
+.liste-blocs > li { padding: 12px 0; border-top: 1px solid var(--bordure); }
+.liste-blocs p { margin: 4px 0; }
+.bloc-entete { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.actions-ligne { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.bouton-mini {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.95rem;
+  background: #fff;
+  color: var(--bleu);
+  border-color: var(--bordure);
+}
+.montant { color: var(--texte); }
+.vide { color: var(--texte-doux); font-style: italic; }
+.bouton-haut { margin-top: 0; }
+
+/* Barre de progression : part de l'intervalle déjà parcourue */
+.barre { height: 10px; border-radius: 999px; background: #eef1f6; overflow: hidden; margin: 8px 0 4px; }
+.barre > span { display: block; height: 100%; border-radius: 999px; }
+.barre-vert { background: var(--vert); }
+.barre-orange { background: var(--orange); }
+.barre-rouge { background: var(--rouge); }
+
+/* Liste des alertes sur l'accueil */
+.liste-alertes { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 10px; }
+.liste-alertes li { display: flex; align-items: flex-start; gap: 10px; }
+.liste-alertes .statut { margin-top: 2px; }
+
+/* Formulaires dans les fenêtres : deux champs côte à côte avec « demi » */
+.fenetre-corps { grid-template-columns: 1fr 1fr; align-items: start; }
+.fenetre-corps > * { grid-column: 1 / -1; }
+.fenetre-corps > .champ.demi { grid-column: auto; }
+@media (max-width: 480px) { .fenetre-corps > .champ.demi { grid-column: 1 / -1; } }
+.fenetre { max-height: 92vh; }
+.champ textarea {
+  width: 100%;
+  padding: 10px 14px;
+  font: inherit;
+  border: 2px solid var(--bordure);
+  border-radius: 10px;
+  resize: vertical;
+}
+.champ textarea:focus { outline: none; border-color: var(--bleu); }
+.cases { display: grid; gap: 6px; }
+.case {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 2px solid var(--bordure);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.case input { width: 24px; height: 24px; accent-color: var(--bleu); }
+.case:has(input:checked) { border-color: var(--bleu); background: var(--bleu-clair); }
+.fenetre-boutons { flex-wrap: wrap; }

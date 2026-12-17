@@ -34,6 +34,27 @@ export function joursDepuis(iso) {
   return Math.round((maintenant - debut) / 86400000);
 }
 
+/** Nombre de jours d'aujourd'hui jusqu'à une date ISO (négatif = date dépassée). */
+export const joursJusqua = (iso) => -joursDepuis(iso);
+
+/** Nombre de jours entre deux dates ISO. */
+export function joursEntre(debutIso, finIso) {
+  const versDate = (iso) => { const [a, m, j] = iso.split('-').map(Number); return new Date(a, m - 1, j); };
+  return Math.round((versDate(finIso) - versDate(debutIso)) / 86400000);
+}
+
+/**
+ * Ajoute des mois à une date ISO. Si le jour n'existe pas dans le mois
+ * d'arrivée (ex. 31 janvier + 1 mois), on prend le dernier jour du mois.
+ */
+export function ajouterMois(iso, mois) {
+  const [a, m, j] = iso.split('-').map(Number);
+  const cible = new Date(a, m - 1 + mois, 1);
+  const dernierJour = new Date(cible.getFullYear(), cible.getMonth() + 1, 0).getDate();
+  cible.setDate(Math.min(j, dernierJour));
+  return `${cible.getFullYear()}-${String(cible.getMonth() + 1).padStart(2, '0')}-${String(cible.getDate()).padStart(2, '0')}`;
+}
+
 /** Identifiant unique pour chaque enregistrement. */
 export function nouvelId() {
   if (crypto.randomUUID) return crypto.randomUUID();

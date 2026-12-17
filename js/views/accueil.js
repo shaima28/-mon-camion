@@ -8,12 +8,55 @@ import { lireReglage } from '../db.js';
 import { esc, km, dateLisible, joursDepuis, lireNombre } from '../utils.js';
 import { demander, toast } from '../ui.js';
 import { exporterSauvegarde } from '../backup.js';
+import { calculerAlertes, texteEtat } from '../alertes.js';
+
+const LIBELLE_STATUT = { rouge: 'En retard', orange: 'Bientôt', inconnu: 'À compléter' };
+
+/**
+ * Carte des alertes : tout ce qui est en retard, proche ou à compléter.
+ * Sa couleur est celle de l'alerte la plus grave.
+ */
+function htmlAlertes(alertes) {
+  if (!alertes.length) {
+    return `
+      <section class="carte">
+        <h2>🔔 Alertes</h2>
+        <p>Ajoutez vos entretiens (vidange, pneus…) et vos échéances (contrôle technique, assurance…)
+        pour être prévenu à temps.</p>
+        <a href="#/camion" class="bouton bouton-secondaire bouton-large">Aller à l'onglet Camion</a>
+      </section>`;
+  }
+  const aSurveiller = alertes.filter((a) => a.statut !== 'vert');
+  if (!aSurveiller.length) {
+    const prochaine = alertes[0];
+    return `
+      <section class="carte carte-alerte vert">
+        <h2>✅ Tout est à jour</h2>
+        <p class="discret">Prochaine : ${esc(prochaine.nom)} — ${esc(texteEtat(prochaine).toLowerCase())}</p>
+        <a href="#/camion" class="bouton bouton-secondaire bouton-large">Voir l'entretien</a>
+      </section>`;
+  }
+  const pire = aSurveiller[0].statut === 'inconnu' ? 'orange' : aSurveiller[0].statut;
+  return `
+    <section class="carte carte-alerte ${pire}">
+      <h2>${pire === 'rouge' ? '🚨' : '⚠️'} Alertes (${aSurveiller.length})</h2>
+      <ul class="liste-alertes">
+        ${aSurveiller.map((a) => `
+          <li>
+            <span class="statut statut-${a.statut}">${LIBELLE_STATUT[a.statut]}</span>
+            <span><strong>${esc(a.nom)}</strong><br><span class="discret">${esc(texteEtat(a))}</span></span>
+          </li>`).join('')}
+      </ul>
+      <a href="#/camion" class="bouton bouton-principal bouton-large">Voir l'entretien</a>
+    </section>`;
+}
 
 export async function afficher(zone) {
   const camion = await lireCamion();
   const derniereSauvegarde = await lireReglage('derniereSauvegarde');
   const delaiRappel = await lireReglage('rappelSauvegardeJours', 7);
   const joursKm = joursDepuis(camion.kmDate);
+  const alertes = await calculerAlertes();
 
   // Couleur de la carte sauvegarde : vert si récente, orange si trop ancienne
   const joursSauvegarde = joursDepuis(derniereSauvegarde);
@@ -30,6 +73,8 @@ export async function afficher(zone) {
         <div class="sous-titre">${esc([camion.marque, camion.modele].filter(Boolean).join(' ') || 'Mon camion')}</div>
       </div>
     </section>
+
+    ${htmlAlertes(alertes)}
 
     <section class="carte">
       <h2>Kilométrage</h2>
@@ -51,7 +96,6 @@ export async function afficher(zone) {
     <section class="carte discrete">
       <h2>Prochainement sur cet écran</h2>
       <ul class="liste-simple">
-        <li>🔔 Les alertes d'entretien et d'échéances (étape 2)</li>
         <li>💶 Ce que vous avez gagné, dépensé et votre bénéfice du mois (étape 3)</li>
       </ul>
     </section>`;

@@ -16,6 +16,7 @@ import { verrouSiNecessaire } from './pin.js';
 import * as accueil from './views/accueil.js';
 import * as ficheCamion from './views/fiche-camion.js';
 import * as reglages from './views/reglages.js';
+import * as entretien from './views/entretien.js';
 import * as bientot from './views/bientot.js';
 
 // Chaque écran : un titre et une fonction qui le dessine dans <main>
@@ -23,7 +24,7 @@ const ECRANS = {
   accueil: { titre: 'Accueil', afficher: accueil.afficher },
   voyages: { titre: 'Voyages', afficher: (zone) => bientot.afficher(zone, 'voyages') },
   depenses: { titre: 'Dépenses', afficher: (zone) => bientot.afficher(zone, 'depenses') },
-  camion: { titre: 'Camion', afficher: (zone) => bientot.afficher(zone, 'camion') },
+  camion: { titre: 'Camion et entretien', afficher: entretien.afficher },
   stats: { titre: 'Statistiques', afficher: (zone) => bientot.afficher(zone, 'stats') },
   reglages: { titre: 'Réglages', afficher: reglages.afficher },
   'fiche-camion': { titre: 'Fiche du camion', afficher: (zone) => ficheCamion.afficher(zone, { mode: 'modification' }) },
