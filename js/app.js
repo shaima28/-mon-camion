@@ -19,7 +19,7 @@ import * as reglages from './views/reglages.js';
 import * as entretien from './views/entretien.js';
 import * as voyages from './views/voyages.js';
 import * as depenses from './views/depenses.js';
-import * as bientot from './views/bientot.js';
+import * as stats from './views/stats.js';
 
 // Chaque écran : un titre et une fonction qui le dessine dans <main>
 const ECRANS = {
@@ -27,7 +27,7 @@ const ECRANS = {
   voyages: { titre: 'Voyages', afficher: voyages.afficher },
   depenses: { titre: 'Dépenses', afficher: depenses.afficher },
   camion: { titre: 'Camion et entretien', afficher: entretien.afficher },
-  stats: { titre: 'Statistiques', afficher: (zone) => bientot.afficher(zone, 'stats') },
+  stats: { titre: 'Statistiques', afficher: stats.afficher },
   reglages: { titre: 'Réglages', afficher: reglages.afficher },
   'fiche-camion': { titre: 'Fiche du camion', afficher: (zone) => ficheCamion.afficher(zone, { mode: 'modification' }) },
 };

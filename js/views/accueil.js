@@ -116,7 +116,7 @@ export async function afficher(zone) {
     <section class="carte discrete">
       <h2>Prochainement sur cet écran</h2>
       <ul class="liste-simple">
-        <li>📊 Tableaux de bord et graphiques : bénéfice mois par mois, coût par km, meilleurs clients (étape 4)</li>
+        <li>📒 Journal comptable et export Excel pour le comptable (étape 5)</li>
       </ul>
     </section>`;
 

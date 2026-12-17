@@ -459,3 +459,79 @@ body.sans-navigation .navigation, body.sans-navigation #lien-reglages { display:
   color: var(--bleu-fonce);
   line-height: 1.6;
 }
+
+/* ============================ Étape 4 : statistiques ============================ */
+
+/* Choix de la période */
+.filtres { display: grid; gap: 12px; }
+.filtres .selecteur-mois { margin: 0; }
+.segments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--fond); }
+.segment {
+  min-height: 48px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--texte-doux);
+  cursor: pointer;
+}
+.segment.actif { background: #fff; color: var(--bleu); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+
+/* Indicateurs */
+.tuile-heros { display: grid; gap: 2px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--bordure); }
+.heros { font-size: 3rem; font-weight: 700; line-height: 1.1; color: var(--texte); }
+.heros.negatif { color: var(--rouge); }
+.tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.tuile { display: grid; gap: 2px; align-content: start; padding: 12px; border-radius: 12px; background: var(--fond); }
+.tuile-libelle { color: var(--texte-doux); font-size: 0.95rem; }
+.tuile-valeur { font-size: 1.35rem; font-weight: 700; }
+.evolution { font-size: 0.85rem; font-weight: 600; }
+.evolution.bonne { color: var(--vert); }
+.evolution.mauvaise { color: var(--rouge); }
+.evolution.neutre { color: var(--texte-doux); font-weight: 400; }
+.petit { font-size: 0.85rem; margin-top: 12px; }
+
+/* Graphiques */
+.graphique { position: relative; width: 100%; overflow: hidden; }
+.graphique svg { display: block; max-width: 100%; height: auto; touch-action: pan-y; }
+.graphique text { font-family: inherit; }
+.graphique .axe { font-size: 12px; fill: var(--texte-doux); font-variant-numeric: tabular-nums; }
+.graphique .axe.fort { fill: var(--texte); font-weight: 700; }
+.graphique .valeur { font-size: 13px; font-weight: 700; fill: var(--texte); }
+.graphique .marque { cursor: pointer; outline: none; }
+.graphique .marque path { transition: opacity 0.15s; }
+.graphique svg:has(.marque.active) .marque:not(.active) path { opacity: 0.45; }
+.legende { display: flex; gap: 16px; flex-wrap: wrap; margin: 4px 0 8px; font-size: 0.9rem; color: var(--texte-doux); }
+.legende i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+.info-bulle {
+  position: absolute;
+  z-index: 5;
+  min-width: 150px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--bordure);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  font-size: 0.9rem;
+}
+.info-bulle-titre { color: var(--texte-doux); margin-bottom: 4px; }
+.info-bulle-ligne { display: flex; align-items: baseline; gap: 6px; }
+.info-bulle-ligne strong { font-size: 1rem; }
+.info-bulle-ligne span { color: var(--texte-doux); }
+.info-bulle-cle { width: 12px; height: 2px; align-self: center; }
+
+/* Tableaux « Voir les chiffres » et clients */
+.voir-chiffres { margin-top: 10px; }
+.voir-chiffres summary { cursor: pointer; color: var(--bleu); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.tableau-defilant { overflow-x: auto; }
+.tableau-defilant table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.tableau-defilant th, .tableau-defilant td { padding: 8px 10px; border-bottom: 1px solid var(--bordure); text-align: left; }
+.tableau-defilant th { color: var(--texte-doux); font-weight: 600; font-size: 0.85rem; }
+.tableau-defilant .nombre { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tableau-clients td:first-child { min-width: 160px; }
+.part { display: block; height: 6px; margin-top: 6px; border-radius: 999px; background: #eef1f6; overflow: hidden; }
+.part > span { display: block; height: 100%; background: var(--bleu); border-radius: 999px; }
+.a-encaisser { color: var(--orange); font-weight: 700; }
