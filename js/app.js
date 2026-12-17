@@ -17,13 +17,15 @@ import * as accueil from './views/accueil.js';
 import * as ficheCamion from './views/fiche-camion.js';
 import * as reglages from './views/reglages.js';
 import * as entretien from './views/entretien.js';
+import * as voyages from './views/voyages.js';
+import * as depenses from './views/depenses.js';
 import * as bientot from './views/bientot.js';
 
 // Chaque écran : un titre et une fonction qui le dessine dans <main>
 const ECRANS = {
   accueil: { titre: 'Accueil', afficher: accueil.afficher },
-  voyages: { titre: 'Voyages', afficher: (zone) => bientot.afficher(zone, 'voyages') },
-  depenses: { titre: 'Dépenses', afficher: (zone) => bientot.afficher(zone, 'depenses') },
+  voyages: { titre: 'Voyages', afficher: voyages.afficher },
+  depenses: { titre: 'Dépenses', afficher: depenses.afficher },
   camion: { titre: 'Camion et entretien', afficher: entretien.afficher },
   stats: { titre: 'Statistiques', afficher: (zone) => bientot.afficher(zone, 'stats') },
   reglages: { titre: 'Réglages', afficher: reglages.afficher },
@@ -71,6 +73,8 @@ async function premierLancement() {
   });
 }
 
+let majDemandee = false; // devient true quand on appuie sur « Mettre à jour »
+
 /** Enregistre le service worker et gère le bandeau « nouvelle version ». */
 function preparerModeHorsLigne() {
   if (!('serviceWorker' in navigator)) return;
@@ -79,7 +83,10 @@ function preparerModeHorsLigne() {
     const proposerMaj = (travailleur) => {
       const bandeau = document.getElementById('bandeau-maj');
       bandeau.hidden = false;
-      document.getElementById('bouton-maj').onclick = () => travailleur.postMessage('ACTIVER_NOUVELLE_VERSION');
+      document.getElementById('bouton-maj').onclick = () => {
+        majDemandee = true;
+        travailleur.postMessage('ACTIVER_NOUVELLE_VERSION');
+      };
     };
     // Une nouvelle version attend déjà
     if (inscription.waiting && navigator.serviceWorker.controller) proposerMaj(inscription.waiting);
@@ -92,11 +99,13 @@ function preparerModeHorsLigne() {
     });
   }).catch((e) => console.warn('Service worker non enregistré :', e));
 
-  // Quand la nouvelle version prend le relais, on recharge une seule fois
-  let dejaRecharge = false;
+  // Quand la nouvelle version prend le relais, on recharge une seule fois.
+  // Seulement si l'utilisateur l'a demandé : à la toute première installation,
+  // le service worker prend aussi le relais, et un rechargement effacerait
+  // la fiche du camion en cours de saisie.
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (dejaRecharge) return;
-    dejaRecharge = true;
+    if (!majDemandee) return;
+    majDemandee = false;
     location.reload();
   });
 }

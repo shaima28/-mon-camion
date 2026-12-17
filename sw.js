@@ -8,7 +8,7 @@
  * IMPORTANT : à chaque nouvelle version publiée, augmenter VERSION.
  * Le navigateur détecte alors le changement et propose la mise à jour.
  */
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.2.0';
 const CACHE = `mon-camion-${VERSION}`;
 
 // Tous les fichiers dont l'app a besoin pour fonctionner hors ligne
@@ -27,11 +27,15 @@ const FICHIERS = [
   './js/pin.js',
   './js/alertes.js',
   './js/calendrier.js',
+  './js/calculs.js',
+  './js/periode.js',
   './js/views/accueil.js',
   './js/views/fiche-camion.js',
   './js/views/reglages.js',
   './js/views/bientot.js',
   './js/views/entretien.js',
+  './js/views/voyages.js',
+  './js/views/depenses.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

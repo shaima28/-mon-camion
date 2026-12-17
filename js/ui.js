@@ -9,6 +9,7 @@ import { esc, lireNombre } from './utils.js';
 /** Petit message en bas de l'écran qui disparaît tout seul. */
 export function toast(message, type = 'ok') {
   const zone = document.getElementById('toasts');
+  zone.replaceChildren(); // un seul message à la fois
   const el = document.createElement('div');
   el.className = `toast toast-${type}`;
   el.textContent = message;
@@ -24,9 +25,10 @@ export function toast(message, type = 'ok') {
  *   boutons : [{ libelle, valeur, style }] ; style = 'principal' | 'danger' | ''
  *   avantFermeture : fonction(valeur, dialog) ; renvoie false pour garder la
  *                    fenêtre ouverte (ex. : champ invalide)
+ *   apresOuverture : fonction(dialog) appelée une fois la fenêtre affichée
  * @returns Promise<{ valeur, dialog }>
  */
-export function fenetre({ titre, contenu = '', boutons = [], avantFermeture }) {
+export function fenetre({ titre, contenu = '', boutons = [], avantFermeture, apresOuverture }) {
   return new Promise((resoudre) => {
     const dialog = document.createElement('dialog');
     dialog.className = 'fenetre';
@@ -62,6 +64,7 @@ export function fenetre({ titre, contenu = '', boutons = [], avantFermeture }) {
     });
 
     dialog.showModal();
+    apresOuverture?.(dialog);
     dialog.querySelector('input, select')?.focus();
   });
 }
@@ -130,6 +133,10 @@ export async function demander({ titre, libelle, valeur = '', type = 'text', inp
  *   cases  : cases à cocher, `options: [{ valeur, libelle }]` → tableau
  *   zone   : texte sur plusieurs lignes
  * `demi: true` place le champ sur une demi-largeur (deux champs côte à côte).
+ * `visibleSi(valeurs)` : le champ n'apparaît que si la fonction renvoie true
+ *                       (ex. les litres, seulement pour le carburant).
+ * Option `apercu(valeurs)` du formulaire : texte recalculé à chaque frappe
+ *                       (ex. « 12 t × 15,00 € = 180,00 € »).
  * ====================================================================== */
 
 function htmlChamp(c, index) {
@@ -175,7 +182,13 @@ function htmlChamp(c, index) {
 function lireChamps(dialog, champs) {
   const valeurs = {};
   const brut = {};
+  const caches = new Set();
   for (const c of champs) {
+    if (dialog.querySelector(`[data-champ="${c.nom}"]`)?.hidden) {
+      caches.add(c.nom);
+      valeurs[c.nom] = c.type === 'cases' ? [] : null;
+      continue;
+    }
     if (c.type === 'cases') {
       valeurs[c.nom] = [...dialog.querySelectorAll(`[name="${c.nom}"]:checked`)].map((el) => el.value);
       continue;
@@ -184,13 +197,14 @@ function lireChamps(dialog, champs) {
     brut[c.nom] = texte;
     valeurs[c.nom] = c.type === 'nombre' ? lireNombre(texte) : texte || null;
   }
-  return { valeurs, brut };
+  return { valeurs, brut, caches };
 }
 
 /** Vérifications communes : champs obligatoires et nombres mal écrits. */
-function erreursDeBase(champs, valeurs, brut) {
+function erreursDeBase(champs, valeurs, brut, caches) {
   const erreurs = {};
   for (const c of champs) {
+    if (caches.has(c.nom)) continue;
     const v = valeurs[c.nom];
     if (c.type === 'nombre' && brut[c.nom] && v === null) erreurs[c.nom] = 'Nombre invalide.';
     else if (c.type === 'nombre' && v !== null && c.entier && !Number.isInteger(v)) erreurs[c.nom] = 'Nombre entier, sans virgule.';
@@ -203,19 +217,40 @@ function erreursDeBase(champs, valeurs, brut) {
 /**
  * @returns les valeurs saisies ({ nom: valeur }), ou null si annulé
  */
-export async function formulaire({ titre, champs, valider, libelleOk = 'Enregistrer', intro = '' }) {
+export async function formulaire({ titre, champs, valider, libelleOk = 'Enregistrer', intro = '', apercu }) {
   let resultat = null;
+
+  // Recalcule les champs visibles et l'aperçu à partir des valeurs saisies
+  const actualiser = (dialog) => {
+    for (const c of champs.filter((ch) => ch.visibleSi)) {
+      // Lecture de toutes les valeurs, y compris celles des champs encore cachés
+      const tout = Object.fromEntries(champs.map((ch) => [ch.nom, dialog.querySelector(`[name="${ch.nom}"]`)?.value]));
+      dialog.querySelector(`[data-champ="${c.nom}"]`).hidden = !c.visibleSi(tout);
+    }
+    if (apercu) dialog.querySelector('.apercu').innerHTML = apercu(lireChamps(dialog, champs).valeurs) || '';
+  };
+
   const { valeur } = await fenetre({
     titre,
-    contenu: `${intro ? `<p class="discret plein">${esc(intro)}</p>` : ''}${champs.map(htmlChamp).join('')}`,
+    contenu: `${intro ? `<p class="discret plein">${esc(intro)}</p>` : ''}${champs.map(htmlChamp).join('')}
+      ${apercu ? '<div class="apercu" aria-live="polite"></div>' : ''}`,
+    apresOuverture: (dialog) => {
+      actualiser(dialog);
+      dialog.addEventListener('input', (e) => {
+        const erreur = e.target.closest('[data-champ]')?.querySelector('.erreur');
+        if (erreur) erreur.hidden = true;
+        actualiser(dialog);
+      });
+      dialog.addEventListener('change', () => actualiser(dialog));
+    },
     boutons: [
       { libelle: 'Annuler', valeur: false },
       { libelle: libelleOk, valeur: true, style: 'principal' },
     ],
     avantFermeture: async (ok, dialog) => {
       if (!ok) return true;
-      const { valeurs, brut } = lireChamps(dialog, champs);
-      const erreurs = { ...((await valider?.(valeurs)) || {}), ...erreursDeBase(champs, valeurs, brut) };
+      const { valeurs, brut, caches } = lireChamps(dialog, champs);
+      const erreurs = { ...((await valider?.(valeurs)) || {}), ...erreursDeBase(champs, valeurs, brut, caches) };
       dialog.querySelectorAll('[data-champ]').forEach((zone) => {
         const message = erreurs[zone.dataset.champ];
         const el = zone.querySelector('.erreur');

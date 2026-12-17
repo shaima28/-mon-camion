@@ -395,3 +395,67 @@ body.sans-navigation .navigation, body.sans-navigation #lien-reglages { display:
 .case input { width: 24px; height: 24px; accent-color: var(--bleu); }
 .case:has(input:checked) { border-color: var(--bleu); background: var(--bleu-clair); }
 .fenetre-boutons { flex-wrap: wrap; }
+
+/* ======================= Étape 3 : voyages et dépenses ======================= */
+
+/* Sélecteur de mois « ◀ décembre 2026 ▶ » */
+.selecteur-mois {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 1.15rem;
+}
+.selecteur-mois strong::first-letter { text-transform: uppercase; }
+.selecteur-mois .bouton-icone { color: var(--bleu); background: var(--bleu-clair); }
+.selecteur-mois .bouton-icone:disabled { opacity: 0.3; cursor: default; }
+
+/* Rangée de gros chiffres */
+.chiffres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.chiffres > div {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--fond);
+  text-align: center;
+}
+.chiffres > div > span:last-child { color: var(--texte-doux); font-size: 0.9rem; }
+.chiffre { font-size: 1.35rem; font-weight: 800; }
+.chiffre.positif { color: var(--vert); }
+.chiffre.negatif { color: var(--rouge); }
+
+/* Montant aligné à droite sur la ligne de détail */
+.ligne-montant { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ligne-montant .montant { font-size: 1.15rem; white-space: nowrap; }
+
+/* Répartition des dépenses par catégorie */
+.repartition { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.repartition li {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.2fr) 2fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+}
+.repartition-barre { height: 12px; border-radius: 999px; background: #eef1f6; overflow: hidden; }
+.repartition-barre > span { display: block; height: 100%; background: var(--bleu); border-radius: 999px; }
+@media (max-width: 520px) {
+  .repartition li { grid-template-columns: 1fr auto; }
+  .repartition-barre { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Aperçu du calcul dans les formulaires */
+.apercu:not(:empty) {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bleu-clair);
+  color: var(--bleu-fonce);
+  line-height: 1.6;
+}

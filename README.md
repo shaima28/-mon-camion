@@ -1,7 +1,7 @@
-# Mon Camion — étape 1
+# Mon Camion — étapes 1 à 3
 
-Application web installable (PWA) pour gérer un camion : fiche du camion, kilométrage,
-réglages, code PIN et sauvegarde. Les données restent sur la tablette (IndexedDB).
+Application web installable (PWA) pour gérer un camion : voyages, dépenses, entretien,
+échéances et alertes, réglages, code PIN et sauvegarde. Les données restent sur la tablette (IndexedDB).
 Aucun serveur, aucun coût.
 
 ## Contenu

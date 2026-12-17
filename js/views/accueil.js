@@ -9,6 +9,9 @@ import { esc, km, dateLisible, joursDepuis, lireNombre } from '../utils.js';
 import { demander, toast } from '../ui.js';
 import { exporterSauvegarde } from '../backup.js';
 import { calculerAlertes, texteEtat } from '../alertes.js';
+import { tout } from '../db.js';
+import { resumeMois, moisActuel, moisLisible, totalImpayes } from '../calculs.js';
+import { euros } from '../utils.js';
 
 const LIBELLE_STATUT = { rouge: 'En retard', orange: 'Bientôt', inconnu: 'À compléter' };
 
@@ -57,6 +60,9 @@ export async function afficher(zone) {
   const delaiRappel = await lireReglage('rappelSauvegardeJours', 7);
   const joursKm = joursDepuis(camion.kmDate);
   const alertes = await calculerAlertes();
+  const [voyages, depenses] = await Promise.all([tout('voyages'), tout('depenses')]);
+  const mois = resumeMois(voyages, depenses, moisActuel());
+  const impayes = totalImpayes(voyages);
 
   // Couleur de la carte sauvegarde : vert si récente, orange si trop ancienne
   const joursSauvegarde = joursDepuis(derniereSauvegarde);
@@ -75,6 +81,20 @@ export async function afficher(zone) {
     </section>
 
     ${htmlAlertes(alertes)}
+
+    <section class="carte carte-mois">
+      <h2>💶 ${moisLisible(moisActuel()).replace(/^./, (c) => c.toUpperCase())}</h2>
+      <div class="chiffres">
+        <div><span class="chiffre">${euros(mois.gagne)}</span><span>gagné</span></div>
+        <div><span class="chiffre">${euros(mois.depense)}</span><span>dépensé</span></div>
+        <div><span class="chiffre ${mois.benefice < 0 ? 'negatif' : 'positif'}">${euros(mois.benefice)}</span><span>bénéfice</span></div>
+      </div>
+      ${impayes > 0 ? `<p class="alerte-texte orange">💰 ${euros(impayes)} de voyages pas encore payés</p>` : ''}
+      <div class="boutons-ligne">
+        <a href="#/voyages" class="bouton bouton-secondaire">+ Voyage</a>
+        <a href="#/depenses" class="bouton bouton-secondaire">+ Dépense</a>
+      </div>
+    </section>
 
     <section class="carte">
       <h2>Kilométrage</h2>
@@ -96,7 +116,7 @@ export async function afficher(zone) {
     <section class="carte discrete">
       <h2>Prochainement sur cet écran</h2>
       <ul class="liste-simple">
-        <li>💶 Ce que vous avez gagné, dépensé et votre bénéfice du mois (étape 3)</li>
+        <li>📊 Tableaux de bord et graphiques : bénéfice mois par mois, coût par km, meilleurs clients (étape 4)</li>
       </ul>
     </section>`;
 
