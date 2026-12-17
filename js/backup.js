@@ -9,6 +9,7 @@
 import { exporterTout, importerTout, ecrireReglage } from './db.js';
 import { aujourdhui } from './utils.js';
 import { toast, confirmer, informer } from './ui.js';
+import { partagerFichier, telecharger } from './partage.js';
 
 const SIGNATURE = 'mon-camion'; // permet de reconnaître nos fichiers
 const FORMAT = 1;               // version du format, si on le fait évoluer un jour
@@ -34,30 +35,18 @@ export async function exporterSauvegarde() {
   const nomFichier = `sauvegarde-camion-${date}.json`;
   const fichier = new File([JSON.stringify(contenu)], nomFichier, { type: 'application/json' });
 
-  // 1) Menu de partage d'Android
-  if (navigator.canShare?.({ files: [fichier] })) {
-    try {
-      await navigator.share({ files: [fichier], title: 'Sauvegarde Mon Camion' });
-      toast('Sauvegarde partagée');
-      return true;
-    } catch (e) {
-      if (e.name === 'AbortError') {
-        // Le partage a été annulé : on propose le téléchargement à la place
-        if (!(await confirmer('Partage annulé. Voulez-vous plutôt télécharger le fichier sur la tablette ?', { libelleOui: 'Télécharger' }))) {
-          return false;
-        }
-      }
-    }
+  const resultat = await partagerFichier(fichier, 'Sauvegarde Mon Camion');
+  if (resultat === 'partage') {
+    toast('Sauvegarde partagée');
+    return true;
   }
-
-  // 2) Téléchargement classique
-  const lien = document.createElement('a');
-  lien.href = URL.createObjectURL(fichier);
-  lien.download = nomFichier;
-  document.body.appendChild(lien);
-  lien.click();
-  lien.remove();
-  setTimeout(() => URL.revokeObjectURL(lien.href), 10000);
+  if (resultat === 'annule') {
+    // Le partage a été annulé : on propose le téléchargement à la place
+    if (!(await confirmer('Partage annulé. Voulez-vous plutôt télécharger le fichier sur la tablette ?', { libelleOui: 'Télécharger' }))) {
+      return false;
+    }
+    telecharger(fichier);
+  }
   toast('Sauvegarde téléchargée');
   return true;
 }

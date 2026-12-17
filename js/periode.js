@@ -28,3 +28,37 @@ export function brancherSelecteurMois(racine, redessiner) {
     });
   });
 }
+
+/* ---------------------------------------------------------------------------
+ * Choix d'une période « Mois / Trimestre / Année » + flèches, utilisé par
+ * les écrans Stats et Comptabilité. Chaque écran garde son propre choix.
+ * ------------------------------------------------------------------------- */
+
+/** @param etat { type, decalage } ; @param libelle le nom de la période affichée */
+export function htmlChoixPeriode(etat, libelle) {
+  return `
+    <section class="carte filtres">
+      <div class="segments" role="group" aria-label="Période">
+        ${[['mois', 'Mois'], ['trimestre', 'Trimestre'], ['annee', 'Année']].map(([v, l]) =>
+          `<button class="segment ${etat.type === v ? 'actif' : ''}" data-type="${v}" aria-pressed="${etat.type === v}">${l}</button>`).join('')}
+      </div>
+      <div class="selecteur-mois">
+        <button class="bouton-icone" data-decalage="-1" aria-label="Période précédente">◀</button>
+        <strong>${libelle}</strong>
+        <button class="bouton-icone" data-decalage="1" aria-label="Période suivante" ${etat.decalage >= 0 ? 'disabled' : ''}>▶</button>
+      </div>
+    </section>`;
+}
+
+/** Branche les boutons ; modifie `etat` puis appelle `redessiner`. */
+export function brancherChoixPeriode(zone, etat, redessiner) {
+  zone.querySelectorAll('[data-type]').forEach((b) => b.addEventListener('click', () => {
+    etat.type = b.dataset.type;
+    etat.decalage = 0;
+    redessiner();
+  }));
+  zone.querySelectorAll('[data-decalage]').forEach((b) => b.addEventListener('click', () => {
+    etat.decalage += Number(b.dataset.decalage);
+    redessiner();
+  }));
+}

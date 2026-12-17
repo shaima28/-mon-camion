@@ -535,3 +535,11 @@ body.sans-navigation .navigation, body.sans-navigation #lien-reglages { display:
 .part { display: block; height: 6px; margin-top: 6px; border-radius: 999px; background: #eef1f6; overflow: hidden; }
 .part > span { display: block; height: 100%; background: var(--bleu); border-radius: 999px; }
 .a-encaisser { color: var(--orange); font-weight: 700; }
+
+/* ============================ Étape 5 : comptabilité ============================ */
+.lien-compta { margin-top: 0; }
+.journal td { vertical-align: top; }
+.journal td.date { white-space: nowrap; color: var(--texte-doux); }
+.tableau-defilant tfoot td { font-weight: 700; border-top: 2px solid var(--bordure); border-bottom: none; }
+.negatif-texte { color: var(--rouge); }
+.bouton:disabled { opacity: 0.5; cursor: default; }

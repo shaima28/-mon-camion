@@ -113,11 +113,10 @@ export async function afficher(zone) {
       </button>
     </section>
 
-    <section class="carte discrete">
-      <h2>Prochainement sur cet écran</h2>
-      <ul class="liste-simple">
-        <li>📒 Journal comptable et export Excel pour le comptable (étape 5)</li>
-      </ul>
+    <section class="carte">
+      <h2>📒 Comptabilité</h2>
+      <p>Journal des recettes et dépenses, et fichier Excel à envoyer au comptable.</p>
+      <a href="#/compta" class="bouton bouton-secondaire bouton-large">Ouvrir la comptabilité</a>
     </section>`;
 
   zone.querySelector('#bouton-km').addEventListener('click', async () => {

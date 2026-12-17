@@ -20,6 +20,7 @@ import * as entretien from './views/entretien.js';
 import * as voyages from './views/voyages.js';
 import * as depenses from './views/depenses.js';
 import * as stats from './views/stats.js';
+import * as compta from './views/compta.js';
 
 // Chaque écran : un titre et une fonction qui le dessine dans <main>
 const ECRANS = {
@@ -28,6 +29,7 @@ const ECRANS = {
   depenses: { titre: 'Dépenses', afficher: depenses.afficher },
   camion: { titre: 'Camion et entretien', afficher: entretien.afficher },
   stats: { titre: 'Statistiques', afficher: stats.afficher },
+  compta: { titre: 'Comptabilité', afficher: compta.afficher, onglet: 'stats' },
   reglages: { titre: 'Réglages', afficher: reglages.afficher },
   'fiche-camion': { titre: 'Fiche du camion', afficher: (zone) => ficheCamion.afficher(zone, { mode: 'modification' }) },
 };
@@ -42,7 +44,7 @@ async function afficherEcranCourant() {
   document.getElementById('titre-ecran').textContent = ecran.titre;
   // Met en évidence l'onglet actif dans la barre du bas
   document.querySelectorAll('#navigation a').forEach((lien) => {
-    lien.classList.toggle('actif', lien.dataset.route === nom);
+    lien.classList.toggle('actif', lien.dataset.route === (ecran.onglet || nom));
   });
 
   zone.innerHTML = '';

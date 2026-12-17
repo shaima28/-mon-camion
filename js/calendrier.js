@@ -12,6 +12,7 @@
  */
 import { esc, nouvelId } from './utils.js';
 import { fenetre, toast } from './ui.js';
+import { partagerFichier } from './partage.js';
 
 const sansTirets = (iso) => iso.replaceAll('-', '');
 
@@ -67,22 +68,9 @@ async function partagerIcs(evenement) {
   // « Contrôle technique » → « rappel-controle-technique.ics » (accents retirés)
   const nom = `rappel-${evenement.titre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'echeance'}.ics`;
   const fichier = new File([contenuIcs(evenement)], nom, { type: 'text/calendar' });
-  if (navigator.canShare?.({ files: [fichier] })) {
-    try {
-      await navigator.share({ files: [fichier], title: evenement.titre });
-      return;
-    } catch (e) {
-      if (e.name === 'AbortError') return;
-    }
+  if ((await partagerFichier(fichier, evenement.titre)) === 'telecharge') {
+    toast("Fichier d'agenda téléchargé : ouvrez-le pour l'ajouter");
   }
-  const lien = document.createElement('a');
-  lien.href = URL.createObjectURL(fichier);
-  lien.download = nom;
-  document.body.appendChild(lien);
-  lien.click();
-  lien.remove();
-  setTimeout(() => URL.revokeObjectURL(lien.href), 10000);
-  toast("Fichier d'agenda téléchargé : ouvrez-le pour l'ajouter");
 }
 
 /**

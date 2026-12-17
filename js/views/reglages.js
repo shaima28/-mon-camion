@@ -97,7 +97,7 @@ export async function afficher(zone) {
 
     <section class="carte discrete">
       <h2>ℹ️ À propos</h2>
-      <p class="discret">Mon Camion — version 1.3.0 (étape 4). Vos données restent sur cette tablette.</p>
+      <p class="discret">Mon Camion — version 1.4.0 (étape 5). Vos données restent sur cette tablette.</p>
     </section>`;
 
   brancherListes(zone);

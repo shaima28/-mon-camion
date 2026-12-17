@@ -1,7 +1,7 @@
-# Mon Camion — étapes 1 à 4
+# Mon Camion — version complète (étapes 1 à 5)
 
 Application web installable (PWA) pour gérer un camion : voyages, dépenses, entretien,
-échéances et alertes, statistiques, réglages, code PIN et sauvegarde. Les données restent sur la tablette (IndexedDB).
+échéances et alertes, statistiques, comptabilité et export Excel, réglages, code PIN et sauvegarde. Les données restent sur la tablette (IndexedDB).
 Aucun serveur, aucun coût.
 
 ## Contenu
@@ -19,6 +19,10 @@ js/backup.js          sauvegarde et restauration
 js/pin.js             code PIN optionnel
 js/ui.js              fenêtres et messages
 js/utils.js           formats belges (€, km, dates)
+js/calculs.js, js/stats.js   calculs d’argent, de km, de périodes
+js/graphiques.js      graphiques SVG
+js/compta.js, js/xlsx.js     journal comptable et fichier Excel
+js/partage.js         envoi de fichiers (menu Partager)
 js/views/             un fichier par écran
 icons/                icônes de l'app
 ```

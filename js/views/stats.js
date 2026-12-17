@@ -19,9 +19,9 @@ import {
   periode, memePeriodeAnPasse, indicateurs, evolution, douzeMois, parCategorie, parClient, seriesConsommation,
 } from '../stats.js';
 import { colonnesSignees, courbe } from '../graphiques.js';
+import { htmlChoixPeriode, brancherChoixPeriode } from '../periode.js';
 
-let typePeriode = 'mois';
-let decalage = 0;
+const choix = { type: 'mois', decalage: 0 }; // période choisie, retenue tant que l'app est ouverte
 let zoneCourante = null;
 
 // Formats d'affichage
@@ -79,7 +79,7 @@ export async function afficher(zone) {
     lireCamion(), tout('voyages'), tout('depenses'), tout('interventions'), tout('categories'),
   ]);
   const donnees = { camion, voyages, depenses, interventions, categories };
-  const p = periode(typePeriode, decalage);
+  const p = periode(choix.type, choix.decalage);
   const pAvant = memePeriodeAnPasse(p);
   const ind = indicateurs(donnees, p);
   const indAvant = indicateurs(donnees, pAvant);
@@ -90,17 +90,8 @@ export async function afficher(zone) {
   const libelleCourt = pAvant.type === 'trimestre' ? pAvant.libelle.replace(/ \(.*\)/, '') : pAvant.libelle;
 
   zone.innerHTML = `
-    <section class="carte filtres">
-      <div class="segments" role="group" aria-label="Période">
-        ${[['mois', 'Mois'], ['trimestre', 'Trimestre'], ['annee', 'Année']].map(([v, l]) =>
-          `<button class="segment ${typePeriode === v ? 'actif' : ''}" data-type="${v}" aria-pressed="${typePeriode === v}">${l}</button>`).join('')}
-      </div>
-      <div class="selecteur-mois">
-        <button class="bouton-icone" data-decalage="-1" aria-label="Période précédente">◀</button>
-        <strong>${esc(p.libelle)}</strong>
-        <button class="bouton-icone" data-decalage="1" aria-label="Période suivante" ${decalage >= 0 ? 'disabled' : ''}>▶</button>
-      </div>
-    </section>
+    ${htmlChoixPeriode(choix, esc(p.libelle))}
+    <a href="#/compta" class="bouton bouton-secondaire bouton-large lien-compta">📒 Comptabilité et export Excel</a>
 
     ${!voyages.length && !depenses.length ? `
       <section class="carte bientot">
@@ -203,16 +194,7 @@ export async function afficher(zone) {
     })), { formatAxe: (v) => String(v).replace('.', ','), formatValeur: conso, titre: 'Consommation de carburant' });
   }
 
-  // Filtres
-  zone.querySelectorAll('[data-type]').forEach((b) => b.addEventListener('click', () => {
-    typePeriode = b.dataset.type;
-    decalage = 0;
-    afficher(zone);
-  }));
-  zone.querySelectorAll('[data-decalage]').forEach((b) => b.addEventListener('click', () => {
-    decalage += Number(b.dataset.decalage);
-    afficher(zone);
-  }));
+  brancherChoixPeriode(zone, choix, () => afficher(zone));
 }
 
 /** Redessine les graphiques quand la tablette tourne (portrait ↔ paysage). */
